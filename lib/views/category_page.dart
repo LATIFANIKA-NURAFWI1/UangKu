@@ -23,11 +23,13 @@ class CategoryPage extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            _CategoryList(type: 'expense'),
-            _CategoryList(type: 'income'),
-          ],
+        body: const GlassBackground(
+          child: TabBarView(
+            children: [
+              _CategoryList(type: 'expense'),
+              _CategoryList(type: 'income'),
+            ],
+          ),
         ),
       ),
     );
@@ -71,14 +73,12 @@ class _CategoryList extends StatelessWidget {
             message: 'Belum ada kategori.',
           ),
         for (final c in cats)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: ListTile(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: AppCard(
+              padding: EdgeInsets.zero,
+              borderRadius: 16,
+              child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: c.colorValue.withValues(alpha: 0.15),
                 child: Icon(c.iconData, color: c.colorValue),
@@ -101,6 +101,7 @@ class _CategoryList extends StatelessWidget {
                     onPressed: () => _delete(context, c),
                   ),
                 ],
+              ),
               ),
             ),
           ),

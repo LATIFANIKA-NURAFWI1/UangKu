@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -18,51 +19,55 @@ class DashboardPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text('Halo, $name')),
-      body: vm.loading && vm.transactions.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: () => vm.refresh(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                children: [
-                  if (vm.error != null)
-                    ErrorBanner(
-                      message: vm.error!,
-                      onRetry: () => vm.refresh(),
+      body: GlassBackground(
+        child: vm.loading && vm.transactions.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: () => vm.refresh(),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+                  children: [
+                    if (vm.error != null)
+                      ErrorBanner(
+                        message: vm.error!,
+                        onRetry: () => vm.refresh(),
+                      ),
+                    _BalanceCard(balance: vm.totalBalance),
+                    const SizedBox(height: 16),
+                    _MonthSwitcher(vm: vm),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SummaryCard(
+                            label: 'Pemasukan',
+                            amount: vm.monthIncome,
+                            color: AppColors.income,
+                            backgroundColor: AppColors.incomeBg,
+                            icon: Icons.arrow_downward_rounded,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _SummaryCard(
+                            label: 'Pengeluaran',
+                            amount: vm.monthExpense,
+                            color: AppColors.expense,
+                            backgroundColor: AppColors.expenseBg,
+                            icon: Icons.arrow_upward_rounded,
+                          ),
+                        ),
+                      ],
                     ),
-                  _BalanceCard(balance: vm.totalBalance),
-                  const SizedBox(height: 16),
-                  _MonthSwitcher(vm: vm),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _SummaryCard(
-                          label: 'Pemasukan',
-                          amount: vm.monthIncome,
-                          color: AppColors.income,
-                          icon: Icons.arrow_downward_rounded,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _SummaryCard(
-                          label: 'Pengeluaran',
-                          amount: vm.monthExpense,
-                          color: AppColors.expense,
-                          icon: Icons.arrow_upward_rounded,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _ExpenseChartCard(vm: vm),
-                  const SizedBox(height: 16),
-                  _RecentCard(vm: vm),
-                ],
+                    const SizedBox(height: 16),
+                    _ExpenseChartCard(vm: vm),
+                    const SizedBox(height: 16),
+                    _RecentCard(vm: vm),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }
@@ -75,32 +80,61 @@ class _BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: AppColors.gradient,
         borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Total Saldo',
-            style: TextStyle(color: Colors.white70, fontSize: 14),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              Fmt.rupiah(balance),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.28),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.90),
+                  const Color(0xFF63A68B).withValues(alpha: 0.92),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total Saldo',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    Fmt.rupiah(balance),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -136,12 +170,14 @@ class _SummaryCard extends StatelessWidget {
   final String label;
   final double amount;
   final Color color;
+  final Color backgroundColor;
   final IconData icon;
 
   const _SummaryCard({
     required this.label,
     required this.amount,
     required this.color,
+    required this.backgroundColor,
     required this.icon,
   });
 
@@ -149,6 +185,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.all(14),
+      backgroundColor: backgroundColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -165,7 +202,10 @@ class _SummaryCard extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.grey.shade700),
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -220,10 +260,11 @@ class _ExpenseChartCard extends StatelessWidget {
                   sectionsSpace: 2,
                   centerSpaceRadius: 44,
                   sections: [
-                    for (final e in data)
+                    for (var i = 0; i < data.length; i++)
                       PieChartSectionData(
-                        value: e.value,
-                        color: e.key?.colorValue ?? Colors.blueGrey,
+                        value: data[i].value,
+                        color: AppColors
+                            .chartPalette[i % AppColors.chartPalette.length],
                         radius: 46,
                         showTitle: false,
                       ),
@@ -232,7 +273,7 @@ class _ExpenseChartCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            for (final e in data)
+            for (var i = 0; i < data.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
@@ -241,24 +282,25 @@ class _ExpenseChartCard extends StatelessWidget {
                       width: 12,
                       height: 12,
                       decoration: BoxDecoration(
-                        color: e.key?.colorValue ?? Colors.blueGrey,
+                        color: AppColors
+                            .chartPalette[i % AppColors.chartPalette.length],
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        e.key?.name ?? 'Tanpa kategori',
+                        data[i].key?.name ?? 'Tanpa kategori',
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Text(
-                      '${(e.value / total * 100).toStringAsFixed(0)}%',
+                      '${(data[i].value / total * 100).toStringAsFixed(0)}%',
                       style: TextStyle(color: Colors.grey.shade600),
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      Fmt.rupiah(e.value),
+                      Fmt.rupiah(data[i].value),
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ],

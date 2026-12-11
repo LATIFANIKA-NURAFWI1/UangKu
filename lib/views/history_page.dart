@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/format.dart';
@@ -68,8 +69,9 @@ class _HistoryPageState extends State<HistoryPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Riwayat')),
-      body: Column(
-        children: [
+      body: GlassBackground(
+        child: Column(
+          children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Column(
@@ -99,41 +101,70 @@ class _HistoryPageState extends State<HistoryPage> {
                 Row(
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<String?>(
-                        initialValue: validCat,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding:
-                              EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        ),
-                        items: [
-                          const DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text('Semua kategori'),
-                          ),
-                          for (final c in vm.categories)
-                            DropdownMenuItem<String?>(
-                              value: c.id,
-                              child: Text(
-                                '${c.name} (${c.isExpense ? 'keluar' : 'masuk'})',
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      child: _FilterPill(
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String?>(
+                            value: validCat,
+                            isExpanded: true,
+                            isDense: true,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 20,
                             ),
-                        ],
-                        onChanged: (v) => setState(() => _categoryId = v),
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            items: [
+                              const DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(
+                                  'Semua kategori',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              for (final c in vm.categories)
+                                DropdownMenuItem<String?>(
+                                  value: c.id,
+                                  child: Text(
+                                    '${c.name} (${c.isExpense ? 'keluar' : 'masuk'})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (v) => setState(() => _categoryId = v),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _pickRange,
-                        icon: const Icon(Icons.date_range, size: 18),
-                        label: Text(
-                          _range == null
-                              ? 'Tanggal'
-                              : '${Fmt.shortDate(_range!.start)} - ${Fmt.shortDate(_range!.end)}',
-                          overflow: TextOverflow.ellipsis,
+                      child: _FilterPill(
+                        onTap: _pickRange,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.date_range,
+                              size: 18,
+                              color: AppColors.ink,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _range == null
+                                    ? 'Tanggal'
+                                    : '${Fmt.shortDate(_range!.start)} - ${Fmt.shortDate(_range!.end)}',
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.ink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -203,25 +234,24 @@ class _HistoryPageState extends State<HistoryPage> {
                                 );
                               }
                               final t = it as TransactionModel;
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: Colors.grey.shade200),
-                                ),
-                                child: TransactionTile(
-                                  trx: t,
-                                  category: vm.categoryById(t.categoryId),
-                                  showDate: false,
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          TransactionFormPage(transaction: t),
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: AppCard(
+                                  padding: EdgeInsets.zero,
+                                  borderRadius: 16,
+                                  child: TransactionTile(
+                                    trx: t,
+                                    category: vm.categoryById(t.categoryId),
+                                    showDate: false,
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            TransactionFormPage(transaction: t),
+                                      ),
                                     ),
+                                    onLongPress: () =>
+                                        deleteTransactionFlow(context, t),
                                   ),
-                                  onLongPress: () =>
-                                      deleteTransactionFlow(context, t),
                                 ),
                               );
                             },
@@ -229,6 +259,48 @@ class _HistoryPageState extends State<HistoryPage> {
                   ),
           ),
         ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+
+  const _FilterPill({required this.child, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final content = ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.surface.withValues(alpha: 0.68),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+              width: 1.5,
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+
+    if (onTap == null) return content;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: content,
       ),
     );
   }

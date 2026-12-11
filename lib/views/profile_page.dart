@@ -29,9 +29,10 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: GlassBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+          children: [
           AppCard(
             child: Row(
               children: [
@@ -122,6 +123,7 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

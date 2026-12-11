@@ -1,41 +1,54 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color teal = Color(0xFF00897B);
-  static const Color blue = Color(0xFF0277BD);
-  static const Color income = Color(0xFF2E9E6B);
-  static const Color expense = Color(0xFFE5534B);
-  static const Color background = Color(0xFFF3F8F8);
-  static const Color ink = Color(0xFF12302E);
+  static const Color primary = Color(0xFF76B59C);
+  static const Color teal = primary;
+  static const Color accent = Color(0xFFFF9B71);
+  static const Color income = Color(0xFF2E7D5E);
+  static const Color incomeBg = Color(0xFFE4F5EE);
+  static const Color expense = Color(0xFFD96B43);
+  static const Color expenseBg = Color(0xFFFFF0E8);
+  static const Color background = Color(0xFFFAFAF7);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFEAE8E1);
+  static const Color ink = Color(0xFF1F2D27);
 
   static const LinearGradient gradient = LinearGradient(
-    colors: [blue, teal],
+    colors: [Color(0xFF88C4AC), primary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
+  /// Warna grafik donat (senada & pastel).
+  static const List<Color> chartPalette = [
+    Color(0xFF76B59C), // Mint
+    Color(0xFFFFD166), // Butter Yellow
+    Color(0xFFFF9B71), // Peach
+    Color(0xFF98C1D9), // Baby Blue
+  ];
+
   /// Pilihan warna untuk kategori.
   static const List<int> palette = [
-    0xFF00897B,
-    0xFF0288D1,
-    0xFF5E35B1,
-    0xFFD81B60,
-    0xFFEF6C00,
-    0xFFF9A825,
-    0xFFE53935,
-    0xFF2E9E6B,
-    0xFFAB47BC,
-    0xFF607D8B,
+    0xFF76B59C,
+    0xFFFFD166,
+    0xFFFF9B71,
+    0xFF98C1D9,
+    0xFFB8A9C9,
+    0xFFF4A261,
+    0xFF2E7D5E,
+    0xFFD96B43,
+    0xFF81B29A,
+    0xFFE9C46A,
   ];
 }
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.teal,
+    seedColor: AppColors.primary,
     brightness: Brightness.light,
   );
 
-  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+  OutlineInputBorder border(Color c, [double w = 1.5]) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: c, width: w),
       );
@@ -58,16 +71,16 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
-      border: border(Colors.grey.shade300),
-      enabledBorder: border(Colors.grey.shade300),
-      focusedBorder: border(AppColors.teal, 2),
+      fillColor: AppColors.surface,
+      border: border(AppColors.border),
+      enabledBorder: border(AppColors.border),
+      focusedBorder: border(AppColors.primary, 2),
       errorBorder: border(AppColors.expense),
       focusedErrorBorder: border(AppColors.expense, 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.teal,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         minimumSize: const Size(64, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -75,12 +88,21 @@ ThemeData buildTheme() {
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white,
-      indicatorColor: AppColors.teal.withValues(alpha: 0.15),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      indicatorColor: AppColors.primary.withValues(alpha: 0.2),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.teal,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: AppColors.accent,
       foregroundColor: Colors.white,
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.55),
+          width: 1.5,
+        ),
+      ),
     ),
   );
 }
