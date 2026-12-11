@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/finance_viewmodel.dart';
 import 'category_page.dart';
 import 'dashboard_page.dart';
@@ -24,7 +25,10 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _finance = context.read<FinanceViewModel>();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _finance.start());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _finance.start();
+      context.read<AuthViewModel>().loadUserPreferences();
+    });
   }
 
   @override
@@ -45,11 +49,11 @@ class _MainShellState extends State<MainShell> {
       extendBody: true,
       body: IndexedStack(
         index: _index,
-        children: const [
-          DashboardPage(),
-          HistoryPage(),
-          CategoryPage(),
-          ProfilePage(),
+        children: [
+          DashboardPage(onProfileTap: () => setState(() => _index = 3)),
+          const HistoryPage(),
+          const CategoryPage(),
+          const ProfilePage(),
         ],
       ),
       floatingActionButton: _index <= 1

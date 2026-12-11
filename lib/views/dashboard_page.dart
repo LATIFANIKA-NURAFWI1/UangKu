@@ -9,16 +9,79 @@ import '../viewmodels/finance_viewmodel.dart';
 import 'transaction_form_page.dart';
 import 'widgets/common_widgets.dart';
 
+/// Mengembalikan sapaan berbahasa Inggris sesuai waktu lokal saat ini.
+String greetingForTime([DateTime? now]) {
+  final hour = (now ?? DateTime.now()).hour;
+  if (hour >= 5 && hour < 12) return 'Good Morning';
+  if (hour >= 12 && hour < 17) return 'Good Afternoon';
+  if (hour >= 17 && hour < 21) return 'Good Evening';
+  return 'Good Night';
+}
+
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  final VoidCallback? onProfileTap;
+  const DashboardPage({super.key, this.onProfileTap});
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<FinanceViewModel>();
-    final name = context.read<AuthViewModel>().displayName;
+    final auth = context.watch<AuthViewModel>();
+    final name = auth.displayName;
+    final greeting = greetingForTime();
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Halo, $name')),
+      appBar: AppBar(
+        toolbarHeight: 72,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$greeting,',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.ink.withValues(alpha: 0.65),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              name,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: GestureDetector(
+              onTap: onProfileTap,
+              child: CircleAvatar(
+                radius: 20,
+                backgroundColor: AppColors.teal,
+                backgroundImage: auth.avatarBytes != null
+                    ? MemoryImage(auth.avatarBytes!)
+                    : null,
+                child: auth.avatarBytes == null
+                    ? Text(
+                        initial,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: GlassBackground(
         child: vm.loading && vm.transactions.isEmpty
             ? const Center(child: CircularProgressIndicator())
@@ -33,7 +96,13 @@ class DashboardPage extends StatelessWidget {
                         message: vm.error!,
                         onRetry: () => vm.refresh(),
                       ),
-                    _BalanceCard(balance: vm.totalBalance),
+                    _BalanceCard(
+                      balance: vm.totalBalance,
+                      hidden: auth.hideBalance,
+                      onToggleHide: () => auth.updateSettings(
+                        hideBalanceValue: !auth.hideBalance,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     _MonthSwitcher(vm: vm),
                     const SizedBox(height: 8),
@@ -74,7 +143,14 @@ class DashboardPage extends StatelessWidget {
 
 class _BalanceCard extends StatelessWidget {
   final double balance;
-  const _BalanceCard({required this.balance});
+  final bool hidden;
+  final VoidCallback onToggleHide;
+
+  const _BalanceCard({
+    required this.balance,
+    required this.hidden,
+    required this.onToggleHide,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -114,16 +190,31 @@ class _BalanceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Total Saldo',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total Saldo',
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                    ),
+                    GestureDetector(
+                      onTap: onToggleHide,
+                      child: Icon(
+                        hidden
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    Fmt.rupiah(balance),
+                    hidden ? 'Rp ••••••••' : Fmt.rupiah(balance),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 32,

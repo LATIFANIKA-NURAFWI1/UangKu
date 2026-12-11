@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../models/category_model.dart';
 import '../../models/transaction_model.dart';
+import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/finance_viewmodel.dart';
 
 /// Latar belakang hangat (#FAFAF7) dengan aksen pastel lembut untuk efek glassmorphism.
@@ -122,7 +123,10 @@ class AppCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(borderRadius),
               border: Border.all(color: border, width: 1.5),
             ),
-            child: child,
+            child: Material(
+              type: MaterialType.transparency,
+              child: child,
+            ),
           ),
         ),
       ),
@@ -185,7 +189,7 @@ class ErrorBanner extends StatelessWidget {
   }
 }
 
-/// Satu baris transaksi (ikon kategori, nama, catatan, nominal).
+/// Satu baris transaksi (kiri: ikon, kategori & catatan; kanan: nominal besar & tanggal).
 class TransactionTile extends StatelessWidget {
   final TransactionModel trx;
   final CategoryModel? category;
@@ -207,35 +211,75 @@ class TransactionTile extends StatelessWidget {
     final color = category?.colorValue ?? Colors.blueGrey;
     final sign = trx.isExpense ? '-' : '+';
 
-    String? subtitle;
-    if (showDate) {
-      subtitle = trx.note.isEmpty
-          ? Fmt.date(trx.date)
-          : '${trx.note} • ${Fmt.date(trx.date)}';
-    } else if (trx.note.isNotEmpty) {
-      subtitle = trx.note;
-    }
-
-    return ListTile(
+    return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.15),
-        child: Icon(category?.iconData ?? Icons.help_outline, color: color),
-      ),
-      title: Text(
-        category?.name ?? 'Tanpa kategori',
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Text(
-        '$sign${Fmt.rupiah(trx.amount)}',
-        style: TextStyle(
-          color: trx.isExpense ? AppColors.expense : AppColors.income,
-          fontWeight: FontWeight.w700,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: color.withValues(alpha: 0.15),
+              child: Icon(category?.iconData ?? Icons.help_outline, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    category?.name ?? 'Tanpa kategori',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  if (trx.note.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      trx.note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '$sign${Fmt.rupiah(trx.amount)}',
+                  style: TextStyle(
+                    color: trx.isExpense ? AppColors.expense : AppColors.income,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (showDate) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    Fmt.date(trx.date),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -283,12 +327,18 @@ Future<bool> deleteTransactionFlow(
   TransactionModel t,
 ) async {
   final vm = context.read<FinanceViewModel>();
-  final ok = await confirmDialog(
-    context,
-    title: 'Hapus transaksi?',
-    message: 'Transaksi ${Fmt.rupiah(t.amount)} akan dihapus permanen.',
-  );
-  if (!ok || !context.mounted) return false;
+  bool needConfirm = true;
+  try {
+    needConfirm = context.read<AuthViewModel>().confirmDelete;
+  } catch (_) {}
+  if (needConfirm) {
+    final ok = await confirmDialog(
+      context,
+      title: 'Hapus transaksi?',
+      message: 'Transaksi ${Fmt.rupiah(t.amount)} akan dihapus permanen.',
+    );
+    if (!ok || !context.mounted) return false;
+  }
   final err = await vm.deleteTransaction(t.id);
   if (!context.mounted) return false;
   if (err != null) {

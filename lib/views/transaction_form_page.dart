@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../models/transaction_model.dart';
+import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/finance_viewmodel.dart';
 import 'widgets/common_widgets.dart';
 
@@ -38,6 +39,12 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       _date = t.date;
       _amount.text = t.amount.toStringAsFixed(0);
       _note.text = t.note;
+    } else {
+      try {
+        _type = context.read<AuthViewModel>().defaultTrxType;
+      } catch (_) {
+        _type = 'expense';
+      }
     }
   }
 
