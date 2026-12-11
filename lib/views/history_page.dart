@@ -39,7 +39,8 @@ class _HistoryPageState extends State<HistoryPage> {
       lastDate: DateTime(2100),
       initialDateRange: _range,
     );
-    if (picked != null) setState(() => _range = picked);
+    if (!mounted || picked == null) return; // Cegah setState jika widget sudah di-dispose
+    setState(() => _range = picked);
   }
 
   @override
@@ -73,22 +74,26 @@ class _HistoryPageState extends State<HistoryPage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Column(
               children: [
-                Row(
-                  children: [
-                    for (final o in const [
-                      ['all', 'Semua'],
-                      ['income', 'Pemasukan'],
-                      ['expense', 'Pengeluaran'],
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(o[1]),
-                          selected: _type == o[0],
-                          onSelected: (_) => setState(() => _type = o[0]),
+                // Scroll horizontal agar chip filter tidak overflow di layar sempit
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final o in const [
+                        ['all', 'Semua'],
+                        ['income', 'Pemasukan'],
+                        ['expense', 'Pengeluaran'],
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(o[1]),
+                            selected: _type == o[0],
+                            onSelected: (_) => setState(() => _type = o[0]),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Row(

@@ -36,6 +36,7 @@ class FinanceViewModel extends ChangeNotifier {
         await _svc.seedDefaultCategories();
         await refresh();
       } catch (e) {
+        if (!_started) return; // Jangan notify jika sudah di-stop
         error = _msg(e);
         notifyListeners();
       }
@@ -88,6 +89,7 @@ class FinanceViewModel extends ChangeNotifier {
     } catch (e) {
       error = _msg(e);
     }
+    if (!_started) return; // Jangan notify jika sudah di-stop
     loading = false;
     notifyListeners();
   }

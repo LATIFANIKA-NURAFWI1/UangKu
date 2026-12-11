@@ -55,9 +55,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked != null) {
-      setState(() => _date = DateTime(picked.year, picked.month, picked.day));
-    }
+    if (!mounted || picked == null) return; // Cegah setState jika widget sudah di-dispose
+    setState(() => _date = DateTime(picked.year, picked.month, picked.day));
   }
 
   Future<void> _save(List<String> validCategoryIds) async {
