@@ -20,15 +20,17 @@ Aplikasi ini dibuat sebagai proyek akhir Mata Kuliah Pemrograman Mobile, Program
 
 ## Tampilan Aplikasi
 
-> *Letakkan file gambar screenshot di folder `docs/screenshots/` (atau sesuaikan path-nya).*
+| Beranda (Dashboard) | Riwayat (Semua) | Riwayat (Pemasukan) | Filter Rentang Tanggal |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard.jpg" width="200" alt="Beranda" /> | <img src="docs/screenshots/history_all.jpg" width="200" alt="Riwayat Semua" /> | <img src="docs/screenshots/history_income.jpg" width="200" alt="Riwayat Pemasukan" /> | <img src="docs/screenshots/date_range.jpg" width="200" alt="Filter Rentang Tanggal" /> |
 
-| Login | Beranda (Dashboard) | Riwayat & Filter |
-| :---: | :---: | :---: |
-| ![Login](docs/screenshots/login.png) | ![Dashboard](docs/screenshots/dashboard.png) | ![Riwayat](docs/screenshots/history.png) |
+| Kategori | Tambah Kategori | Edit Kategori | Hapus Kategori |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/category.jpg" width="200" alt="Kategori" /> | <img src="docs/screenshots/category_add.jpg" width="200" alt="Tambah Kategori" /> | <img src="docs/screenshots/category_edit.jpg" width="200" alt="Edit Kategori" /> | <img src="docs/screenshots/category_delete.jpg" width="200" alt="Hapus Kategori" /> |
 
-| Form Transaksi | Kategori | Profil & Menu Akun |
+| Profil | Ubah Foto Profil | Informasi Personal |
 | :---: | :---: | :---: |
-| ![Form Transaksi](docs/screenshots/transaction_form.png) | ![Kategori](docs/screenshots/category.png) | ![Profil](docs/screenshots/profile.png) |
+| <img src="docs/screenshots/profile.jpg" width="200" alt="Profil" /> | <img src="docs/screenshots/profile_photo.jpg" width="200" alt="Ubah Foto Profil" /> | <img src="docs/screenshots/personal_info.jpg" width="200" alt="Informasi Personal" /> |
 
 ---
 
